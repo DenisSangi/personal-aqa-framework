@@ -20,4 +20,8 @@
             <class name="utils.RandomDataGeneratorTest"/>
         </classes>
     </test>
+
+<!--    <suite-files>-->
+<!--        <suite-file path="test-suites/some-test-suite.xml"></suite-file>-->
+<!--    </suite-files>-->
 </suite>

@@ -3,9 +3,11 @@ package api.services;
 import core.TestAccountFixture;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
+import utils.DateTimeUtil;
 import utils.RandomDataGenerator;
 
 import static org.testng.Assert.*;
+import static utils.DateTimeUtil.DATE_AND_TIME_FORMAT;
 
 public class LoginApiServiceTest {
 
@@ -15,7 +17,7 @@ public class LoginApiServiceTest {
     public Object[][] credentialsTestData() {
         return new Object[][] {
                 {TestAccountFixture.VALID_ACCOUNT_MODEL.getEmail(), TestAccountFixture.VALID_ACCOUNT_MODEL.getPassword(), true},
-                {RandomDataGenerator.generateEmail(), TestAccountFixture.VALID_ACCOUNT_MODEL.getPassword(), false},
+                {RandomDataGenerator.generateEmail() + DateTimeUtil.getTodayDateByFormat(DATE_AND_TIME_FORMAT), TestAccountFixture.VALID_ACCOUNT_MODEL.getPassword(), false},
                 {TestAccountFixture.VALID_ACCOUNT_MODEL.getEmail(), RandomDataGenerator.generateAlphanumeric(10), false},
                 {RandomDataGenerator.generateEmail(), RandomDataGenerator.generateAlphanumeric(10), false},
         };

@@ -146,6 +146,22 @@ ENV_URLS = [Prod: 'https://automationexercise.com']
 pipeline {
     agent {label 'docker-agent'}
 
+    options {
+        disableConcurrentBuilds()          // смоук по пушу и ночная регрессия не должны сойтись на одном стенде и одной БД
+    }
+
+    triggers {
+        gitlabPush(
+                buildOnPushEvents: true,
+                buildOnMergeRequestEvents: true,
+                rebuildOpenMergeRequest: 'never'
+            )                   // смоук: пуш → вебхук GitLab → сборка с параметрами ПО УМОЛЧАНИЮ → SUITE=smoke
+        parameterizedCron('''
+            TZ=Asia/Nicosia
+             H 2 * * 1-5 % SUITE=regression;ENVIRONMENT=Prod
+        ''')                               // регрессия: будни, между 02:00 и 02:59 по Кипру
+    }
+
     parameters {
         choice(name: 'SUITE', choices: ['smoke', 'regression'], description: 'Select a test-suite')
         choice(name: "ENVIRONMENT", choices: ['Prod'], description: "Select test environment")
@@ -172,6 +188,32 @@ pipeline {
     post {
         always {
             allure includeProperties: false, results: [[path: 'target/allure-results']]
+
+            script {
+                        // цифры — тот же grep|sed по testng-results.xml, что в разделе 2
+                        def counts = sh(returnStdout: true, script: '''
+                            grep -o '<testng-results[^>]*>' target/surefire-reports/testng-results.xml 2>/dev/null \
+                            | sed -E 's/.*total="([0-9]+)".*passed="([0-9]+)".*failed="([0-9]+)".*skipped="([0-9]+)".*/\\1 \\2 \\3 \\4/'
+                        ''').trim()
+                        def summary = 'testng-results.xml not found — suite did not start'
+                        if (counts) {
+                            def c = counts.split(' ')
+                            summary = "tests ${c[0]} · passed ${c[1]} · failed ${c[2]} · skipped ${c[3]}"
+                        }
+
+                        def status = currentBuild.currentResult                       // SUCCESS | FAILURE | UNSTABLE | ABORTED
+                        def color  = status == 'SUCCESS' ? 'good' : (status == 'UNSTABLE' ? 'warning' : 'danger')
+
+                        slackSend(
+                            channel:           '#qa-automation',
+                            tokenCredentialId: 'slack-bot-token',                   // Secret text в Credentials; в репозитории — ID
+                            color:             color,                               // полоса слева: зелёная / жёлтая / красная
+                            message:           "*${env.JOB_NAME} #${env.BUILD_NUMBER}* — ${status}\n" +
+                                               "suite `${params.SUITE}` · env `${params.ENVIRONMENT}`\n" +
+                                               "${summary}\n" +
+                                               "<${env.BUILD_URL}allure/|Allure report> · <${env.BUILD_URL}console|console log>"
+                        )
+            }
         }
     }
 }
