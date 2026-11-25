@@ -5,7 +5,7 @@ import org.testng.annotations.Test;
 
 public class DateTimeUtilTest {
 
-    @Test
+    @Test(groups = "fast")
     public void testGetTodayDateByFormatWithLocale() {
         String testDateWithLocale = DateTimeUtil.getTodayDateByFormat(DateTimeUtil.DATE_AND_TIME_FORMAT);
         String dateNowRegex = "\\d{4}-[A-Z][a-z]{2}-\\d{2}_\\d{2}-\\d{2}-\\d{2}";
