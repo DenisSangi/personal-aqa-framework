@@ -7,10 +7,14 @@ public class BaseApiService {
     protected final RestClient restClient;
 
     public BaseApiService() {
-        restClient = new RestClient(FrameworkConfig.APP_URL);
+        this(new RestClient(FrameworkConfig.APP_URL));
     }
 
     public BaseApiService(String url) {
-        restClient = new RestClient(url);
+        this(new RestClient(url));
+    }
+
+    public BaseApiService(RestClient restClient) {
+        this.restClient = restClient;
     }
 }
