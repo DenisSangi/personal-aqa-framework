@@ -40,14 +40,12 @@ public class LoginStubTest {
         assertTrue(service.verifyLogin("a@b.c", "any"));
     }
 
-    // TODO 1: code404ReturnsFalse
     @Test
     public void code404ReturnsFalse() throws IOException {
         LoginApiService service = serviceWithStub("{\"responseCode\":404}");
         assertFalse(service.verifyLogin("a@b.c", "any"));
     }
 
-    // TODO 2: code500ThrowsRuntimeException
     @Test
     public void code500ThrowsRuntimeException() throws IOException {
         LoginApiService service = serviceWithStub("{\"responseCode\":500}");
